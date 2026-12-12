@@ -1,98 +1,78 @@
-# ISO2-2026-GrupoA05-Testing-P1: Parking Fee Calculator
+# ISO2-2026-GrupoA05-Testing-P1: Parking Fee Calculator (ET.02.02)
 
-Welcome to the official repository and documentation wiki for **Problem 1 (ET.02.02: Parking Fee Calculator)** of the Software Engineering II course (Academic Year 2026/27, UCLM).
+Welcome to the official documentation wiki for **Problem 1 (`ET.02.02`: Parking Fee Calculator)** of Software Engineering II (Academic Year 2026/27, UCLM ESI).
 
-This repository forms part of **Delivery 2 (Theoretical Exercise 2 & Testing Practicum)**, executed collaboratively by Group **A.05** under the **Independent Verification Rule** (*"Developers responsible for writing the code should not perform the testing"*).
+This repository forms part of **Delivery 2 (Theoretical Exercise 2 & Testing Practicum)**, executed by Group **A.05** under the **Independent Verification Rule** (*"Developers responsible for writing the code should not perform the testing"*).
 
 ---
 
-##  Responsibility & Rotational Matrix
+## Responsibility & Rotational Matrix
 
-In accordance with course guidelines (Table 1), the responsibilities across the three iterative stages of Problem 1 are distributed as follows:
-
-| Stage | Scope & Deliverable | Assigned Pair | Members | Target Branch | Status |
+| Stage | Scope & Deliverable | Assigned Pair | Members | Branch | Status |
 | :--- | :--- | :---: | :--- | :---: | :---: |
-| **Step 1** | **Program Implementation**<br>Domain logic, validation exceptions, decoupled CLI | **Pair 1** | Hatim Ben Ayad (`@hatimbenayad`)<br>Felipe Dionisio (`@Felipe-Dionisio`) | `develop` | ✅ **Completed** |
-| **Step 2** | **Test Case Design**<br>Formal PDF report (`ISO2-2026-GrupoA05-Testing-P1.pdf`) answering Q1–Q10 | **Pair 2** | Mina Alimohammadi (`@minaOZ`)<br>Ayça Beril Gümüş (`@aycagorgulu0`) | Docs / PDF | ⏳ *Pending* |
-| **Step 3** | **JUnit 5 & JaCoCo Implementation**<br>Automated test suite achieving $\ge 80\%$ statement coverage | **Pair 3** | Berke Taha Özdemir (`@berquepica`)<br>Beyza Nur Topuz (`@beyzabalota1`) | `hotfix` | 📅 *Scheduled* |
+| **Step 1** | **Program Implementation**<br>Domain entities, validation exceptions, decoupled CLI | **Pair 1** | Hatim Ben Ayad (`@hatimbenayad`)<br>Felipe Dionisio (`@Felipe-Dionisio`) | `develop` | Completed |
+| **Step 2** | **Test Case Design (TW.02.01)**<br>Theory report `ISO2-2026-GrupoA05-Testing-P1.pdf` (Q1–Q10 + mutation analysis) | **Pair 2** | Mina Özdoğan (`@minaOZ`)<br>Ayça Görgülü (`@aycagorgulu0`) | PDF Report | Completed |
+| **Step 3** | **JUnit 5 & JaCoCo Implementation**<br>Automated test suite achieving $\ge 80\%$ line coverage | **Pair 3** | Berke Taha Özdemir (`@berquepica`)<br>Beyza Nur Balota (`@beyzabalota1`) | `hotfix` | **Completed (100% Coverage)** |
 
 ---
 
-##  Problem Specification (ET.02.02)
+## Problem Specification (`ET.02.02`)
 
-The system calculates the parking fee for a vehicle stay defined by an entry and exit date/time:
-
-1. **Constructor-Level Validations:**
-   - Both `entryTime` and `exitTime` must be non-null; otherwise, a `NullArgumentException` is thrown.
-   - `exitTime` must not be chronologically before `entryTime`; otherwise, an `InvalidParkingStayException` is thrown.
-2. **Pricing Rules:**
-   - **First 30 minutes:** Completely free of charge (`0.00 EUR`).
-   - **Minute 31 onward:** Billed at `0.05 EUR` per minute.
-   - **Daily Cap:** Stays reaching 430 minutes ($30\text{ min free} + 400 \times 0.05 = 20.00\text{ EUR}$) are capped at `20.00 EUR` per 24-hour cycle.
-   - **Multi-day Stays:** Each full 24-hour period (1440 min) is billed at the daily cap of `20.00 EUR`. Any remaining partial-day minutes are billed under the standard 30-minute free tier + minute rate (also capped at `20.00 EUR`).
-3. **Decoupled User Interface:**
-   - Command-line interface component completely isolated from domain logic.
+1. **Constructor Validations (`ParkingTicket`):**
+   - `entryTime` and `exitTime` must be non-null; otherwise `NullArgumentException` is thrown (if both are null, `entryTime` is checked first).
+   - `exitTime` must not be earlier than `entryTime`; otherwise `InvalidParkingStayException` is thrown (`exitTime.isBefore(entryTime)`).
+2. **Pricing Rules (`ParkingCalculator`):**
+   - Duration is counted in whole minutes (`Duration.toMinutes()`, seconds truncated).
+   - **First 30 minutes:** Free (`€0.00`).
+   - **Thereafter:** `€0.05` per minute (`BigDecimal`, `RoundingMode.HALF_UP`).
+   - **Daily Limit:** Capped at **`€20.00` per 24-hour block** (`1440` min; cap reached at `430` min). Remaining minutes after each full 24h block restart with the 30-minute free tier and `€20.00` cap.
+3. **Decoupled UI (`cli.ParkingCLI`):**
+   - Console I/O (`ParkingCLI.run(Scanner, PrintStream)`) is isolated from domain logic.
 
 ---
 
-##  Architecture & Package Layout
+## Package Layout (`es.uclm.esi.iso2.parking`)
 
-```text
-src/main/java/
-└── es/uclm/esi/iso2/parking/
-    ├── InvalidParkingStayException.java   # Custom unchecked exception (exit < entry)
-    ├── NullArgumentException.java         # Custom unchecked exception (null parameters)
-    ├── ParkingTicket.java                 # Immutable domain entity encapsulating stay duration
-    ├── ParkingCalculator.java             # Pricing engine (BigDecimal precision, daily cap logic)
-    └── cli/
-        └── ParkingCLI.java                # Decoupled console runner (Scanner/PrintStream injection)
-```
-
-- **Zero Coupling:** `es.uclm.esi.iso2.parking` has zero dependencies on `es.uclm.esi.iso2.parking.cli`.
-- **Monetary Precision:** All currency arithmetic utilizes `java.math.BigDecimal` with `RoundingMode.HALF_UP` to prevent floating-point drift.
+* **Production (`develop`):**
+  * `InvalidParkingStayException.java`
+  * `NullArgumentException.java`
+  * `ParkingTicket.java`
+  * `ParkingCalculator.java`
+  * `cli/ParkingCLI.java`
+* **Tests (`hotfix`):**
+  * `ParkingCalculatorTest.java` (54 tests — BVA, Each Choice/Pairwise, Decision Coverage, MC/DC, Error Guessing, overloads)
+  * `ParkingTicketTest.java` (16 tests — constructor validations, duration truncation, `equals`/`hashCode`/`toString`)
+  * `cli/ParkingCLITest.java` (14 tests — valid sessions, invalid input handling, `main` entry point)
 
 ---
 
-##  Building & Running
+## Step 2 Deliverable — Theory PDF
 
-### 1. Compile the Project (Java 21 / Maven)
-```bash
-git checkout develop
-mvn clean compile
-```
-
-### 2. Run the Interactive Console Application
-```bash
-mvn exec:java -Dexec.mainClass="es.uclm.esi.iso2.parking.cli.ParkingCLI"
-```
-
-Example session:
-```text
-=== Parking Fee Calculator ===
-Entry date and time (yyyy-MM-dd HH:mm): 2026-11-24 10:00
-Exit date and time (yyyy-MM-dd HH:mm): 2026-11-24 12:30
-
-Duration: 150 min (0 d 02 h 30 min)
-Full 24h blocks: 0 x 20.00 EUR = 0.00 EUR
-Remaining time: 150 min (30 min free, 120 min at 0.05 EUR/min)
-Remaining charge: 6.00 EUR
-Total: 6.00 EUR
-```
+* **Report File:** [`docs/ISO2-2026-GrupoA05-Testing-P1.pdf`](https://github.com/hatimbenayad/ISO2-2026-GrupoA05-Testing-P1/blob/hotfix/docs/ISO2-2026-GrupoA05-Testing-P1.pdf) *(upload `ISO2-2026-GrupoA05-Testing-P1.pdf` to `docs/` on `hotfix` or update this link)*
+* **Authors:** Pair 2 — Mina Özdoğan & Ayça Görgülü (verified against `develop` commit `177e552`, 18 mutants generated, 16/16 killable mutants killed by Pairwise AETG and BVA+EG).
 
 ---
 
-## 🔗 Project Links & Cross-References
+## Step 3 Verification Results (`hotfix` — Surefire & JaCoCo)
 
-- **Main Group Repository:** [hatimbenayad/2026-ISO2-A.05](https://github.com/hatimbenayad/2026-ISO2-A.05)
-- **Main Testing Wiki:** [Group A.05 Test Reports](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Test-Reports)
-- **Second Delivery Kickoff Portal:** [Eraiso Engineering Portal](https://hatimbenayad.github.io/Eraiso/second-delivery-kickoff.html)
-- **Partner Repositories:**
-  - Problem 2 (Scholarships): [ISO2-2026-GrupoA05-Testing-P2](https://github.com/hatimbenayad/ISO2-2026-GrupoA05-Testing-P2)
-  - Problem 3 (Greenhouse): [ISO2-2026-GrupoA05-Testing-P3](https://github.com/hatimbenayad/ISO2-2026-GrupoA05-Testing-P3)
+Executed via `mvn clean verify` on branch `hotfix` (commit `4c5591f`, JUnit Jupiter `5.10.2`, JaCoCo `0.8.12`, minimum line coverage gate `80%`):
+
+* **Tests Run:** **84 tests** (`0` failures, `0` errors, `0` skipped)
+* **Build Status:** **BUILD SUCCESS** (`All coverage checks have been met.`)
+
+| Class | Instructions Covered | Branches Covered | Lines Covered | Methods Covered |
+| :--- | :---: | :---: | :---: | :---: |
+| `ParkingCalculator` | 73 / 73 (**100%**) | 4 / 4 (**100%**) | 16 / 16 (**100%**) | 5 / 5 (**100%**) |
+| `ParkingTicket` | 91 / 91 (**100%**) | 14 / 14 (**100%**) | 18 / 18 (**100%**) | 5 / 5 (**100%**) |
+| `ParkingCLI` | 223 / 223 (**100%**) | 6 / 6 (**100%**) | 42 / 42 (**100%**) | 5 / 5 (**100%**) |
+| `NullArgumentException` | 4 / 4 (**100%**) | — | 2 / 2 (**100%**) | 1 / 1 (**100%**) |
+| `InvalidParkingStayException` | 4 / 4 (**100%**) | — | 2 / 2 (**100%**) | 1 / 1 (**100%**) |
+| **Total Bundle** | **395 / 395 (100%)** | **24 / 24 (100%)** | **80 / 80 (100%)** | **17 / 17 (100%)** |
 
 ---
 
-## 📑 Delivery 2 Deliverables (Placeholders)
+## Project Cross-Links
 
-- **Step 2 PDF Report:** `ISO2-2026-GrupoA05-Testing-P1.pdf` *(To be uploaded by Pair 2)*
-- **Step 3 JaCoCo Test Report:** *(To be documented by Pair 3 after implementing test suites on `hotfix`)*
+* **Main Group Repository:** [hatimbenayad/2026-ISO2-A.05](https://github.com/hatimbenayad/2026-ISO2-A.05)
+* **Main Wiki (`Testing Part`):** [Group A.05 Testing Part](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Home#testing-part) · [Test Reports](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Test-Reports)
+* **Sibling Repositories:** [Testing-P2 (Scholarships)](https://github.com/hatimbenayad/ISO2-2026-GrupoA05-Testing-P2) · [Testing-P3 (Greenhouse)](https://github.com/hatimbenayad/ISO2-2026-GrupoA05-Testing-P3)
