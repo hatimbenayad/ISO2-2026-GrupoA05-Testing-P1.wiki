@@ -48,7 +48,7 @@ This repository forms part of **Delivery 2 (Theoretical Exercise 2 & Testing Pra
 
 ## Step 2 Deliverable — Theory PDF
 
-* **Report File:** [`docs/ISO2-2026-GrupoA05-Testing-P1.pdf`](https://github.com/hatimbenayad/ISO2-2026-GrupoA05-Testing-P1/blob/hotfix/docs/ISO2-2026-GrupoA05-Testing-P1.pdf) *(upload `ISO2-2026-GrupoA05-Testing-P1.pdf` to `docs/` on `hotfix` or update this link)*
+* **Report File:** [`docs/ISO2-2026-GrupoA05-Testing-P1.pdf`](https://github.com/hatimbenayad/ISO2-2026-GrupoA05-Testing-P1/blob/hotfix/docs/ISO2-2026-GrupoA05-Testing-P1.pdf)
 * **Authors:** Pair 2 — Mina Özdoğan & Ayça Görgülü (verified against `develop` commit `177e552`, 18 mutants generated, 16/16 killable mutants killed by Pairwise AETG and BVA+EG).
 
 ---
